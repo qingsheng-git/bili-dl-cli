@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>bili-dl</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f5f5f7;--card:#fff;--card2:#f0f0f5;--border:#e5e5ea;
+  --accent:#5856d6;--accent2:#7a78e8;--accent-glow:rgba(88,86,214,.08);
+  --green:#34c759;--red:#ff3b30;--orange:#ff9500;--blue:#007aff;
+  --text:#1c1c1e;--text2:#6e6e73;--text3:#aeaeb2;
+}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.app{max-width:860px;margin:0 auto;padding:24px 20px}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#fb7185,#f472b6,#c084fc,var(--accent));display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 2px 10px rgba(88,86,214,.2)}
+.header h1{font-size:1.3em;font-weight:700;letter-spacing:-.03em}
+.header h1 span{color:var(--text3);font-weight:400;font-size:.7em;margin-left:8px}
+.input-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.input-card:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.label{font-size:.7em;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+textarea{width:100%;height:90px;background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:12px;font-size:13px;resize:vertical;font-family:'SF Mono','Fira Code',monospace;line-height:1.6;transition:all .2s}
+textarea:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px var(--accent-glow)}
+textarea::placeholder{color:var(--text3)}
+.controls{display:flex;gap:10px;margin-top:12px;align-items:end}
+.field{flex:1}
+.output-row{display:flex;gap:6px;align-items:center}
+.output-row input{flex:1;background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:10px 12px;font-size:13px;font-family:inherit;transition:all .2s}
+.output-row input:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px var(--accent-glow)}
+.output-row input::placeholder{color:var(--text3)}
+.btn-browse{padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);cursor:pointer;color:var(--text2);font-size:13px;transition:all .2s;white-space:nowrap}
+.btn-browse:hover{background:var(--card2);color:var(--text)}
+.btn{padding:10px 22px;border:none;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(88,86,214,.25)}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 4px 12px rgba(88,86,214,.3)}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-ghost{background:var(--card2);color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);background:#e8e8ed}
+.stats{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 14px;display:flex;align-items:center;gap:8px;font-size:.8em;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.stat .dot{width:8px;height:8px;border-radius:50%}
+.stat .dot.total{background:var(--accent)}
+.stat .dot.done{background:var(--green)}
+.stat .dot.fail{background:var(--red)}
+.stat .dot.active{background:var(--blue);animation:blink 1.5s infinite}
+.stat .num{font-weight:700;font-size:1.1em}
+.stat .lbl{color:var(--text2)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.section-title{font-size:.7em;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;padding-left:4px}
+.tasks{display:flex;flex-direction:column;gap:6px}
+.task{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:32px 1fr 180px 80px 32px;align-items:center;gap:12px;transition:all .2s;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.task:hover{box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.task.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-glow),0 2px 8px rgba(0,0,0,.06)}
+.task .idx{font-size:.7em;color:var(--text3);font-weight:700;text-align:center;background:var(--card2);border-radius:6px;padding:4px 0}
+.task .info{min-width:0}
+.task .title{font-size:.85em;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task .bvid{font-size:.7em;color:var(--text3);margin-top:2px;font-family:'SF Mono','Fira Code',monospace}
+.task .speed-info{font-size:.7em;color:var(--text2);margin-top:1px}
+.progress-wrap{display:flex;flex-direction:column;gap:4px}
+.progress-bar{height:5px;background:var(--card2);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;transition:width .4s ease}
+.progress-fill.downloading{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.progress-fill.merging{background:var(--orange)}
+.progress-fill.done{background:var(--green)}
+.progress-fill.failed{background:var(--red)}
+.progress-text{font-size:.7em;color:var(--text2);text-align:right}
+.badge{font-size:.7em;font-weight:600;padding:3px 10px;border-radius:20px;text-align:center;white-space:nowrap}
+.badge-queued{background:#f2f2f7;color:var(--text3)}
+.badge-downloading{background:rgba(88,86,214,.08);color:var(--accent)}
+.badge-merging{background:rgba(255,149,0,.1);color:var(--orange)}
+.badge-done{background:rgba(52,199,89,.1);color:var(--green)}
+.badge-failed{background:rgba(255,59,48,.08);color:var(--red)}
+.badge-cancelled{background:#f2f2f7;color:var(--text3)}
+.cancel-btn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:1em;padding:4px;border-radius:6px;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.cancel-btn:hover{color:var(--red);background:rgba(255,59,48,.08)}
+.empty{text-align:center;padding:60px 20px}
+.empty .icon{font-size:2.5em;margin-bottom:12px;opacity:.6}
+.empty .msg{font-size:.85em;color:var(--text3)}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:var(--card);border-radius:16px;width:90%;max-width:520px;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.15);animation:modalIn .2s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-header h2{font-size:.95em;font-weight:600}
+.modal-close{background:none;border:none;font-size:1.2em;color:var(--text3);cursor:pointer;padding:4px 8px;border-radius:6px}
+.modal-close:hover{color:var(--text);background:var(--card2)}
+.modal-body{flex:1;overflow-y:auto;padding:12px 20px}
+.quick-paths{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.quick-path{padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card2);cursor:pointer;font-size:.8em;transition:all .2s}
+.quick-path:hover{border-color:var(--accent);color:var(--accent)}
+.current-path{font-size:.75em;color:var(--text2);padding:6px 0;margin-bottom:8px;font-family:'SF Mono','Fira Code',monospace;word-break:break-all}
+.dir-list{display:flex;flex-direction:column;gap:2px}
+.dir-item{padding:8px 12px;border-radius:8px;cursor:pointer;font-size:.85em;display:flex;align-items:center;gap:8px;transition:all .15s}
+.dir-item:hover{background:var(--card2)}
+.dir-item.parent{color:var(--text2)}
+.dir-item .icon{font-size:1.1em}
+.modal-footer{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+@media(max-width:640px){
+  .task{grid-template-columns:28px 1fr 100px 60px 28px;gap:8px;padding:10px 12px}
+  .controls{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo">📺</div>
+    <h1>bili-dl<span>B站视频下载器</span></h1>
+  </div>
+  <div class="input-card">
+    <div class="label">视频 URL / BV号（每行一个）</div>
+    <textarea id="urls" placeholder="https://www.bilibili.com/video/BV1xxx&#10;BV2yyy&#10;BV3zzz"></textarea>
+    <div class="controls">
+      <div class="field">
+        <div class="label">输出目录</div>
+        <div class="output-row">
+          <input id="output" type="text" placeholder="留空使用服务器默认目录">
+          <button class="btn-browse" onclick="openBrowser()">📁 浏览</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btnDownload" onclick="addTasks()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        开始下载
+      </button>
+      <button class="btn btn-ghost" onclick="clearDone()">清除</button>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="section-title" id="sectionTitle" style="display:none">下载队列</div>
+  <div class="tasks" id="taskList">
+    <div class="empty"><div class="icon">📺</div><div class="msg">粘贴 B站视频链接，开始下载</div></div>
+  </div>
+</div>
+
+<!-- Folder Picker Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>选择下载目录</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="quick-paths" id="quickPaths"></div>
+      <div class="current-path" id="currentPath"></div>
+      <div class="dir-list" id="dirList"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="selectDir()">选择此目录</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let tasks=[], ws, browseCurrentPath='';
+
+function connectWS(){
+  const proto=location.protocol==='https:'?'wss':'ws';
+  ws=new WebSocket(`${proto}://${location.host}`);
+  ws.onmessage=e=>{
+    const msg=JSON.parse(e.data);
+    if(msg.type==='state'){tasks=msg.queue;render()}
+    if(msg.type==='progress'){
+      const t=tasks.find(x=>x.id===msg.id);
+      if(t){
+        if(msg.progress!==undefined)t.progress=msg.progress;
+        if(msg.size)t.size=msg.size;
+        if(msg.speed)t.speed=msg.speed;
+        if(msg.status)t.status=msg.status;
+        render();
+      }
+    }
+  };
+  ws.onclose=()=>setTimeout(connectWS,2000);
+}
+connectWS();
+
+async function addTasks(){
+  const raw=document.getElementById('urls').value.trim();
+  if(!raw)return;
+  const urls=raw.split('\n').map(l=>l.trim()).filter(Boolean);
+  const output=document.getElementById('output').value.trim()||undefined;
+  const btn=document.getElementById('btnDownload');
+  btn.disabled=true;
+  try{
+    await fetch('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({urls,output})});
+    document.getElementById('urls').value='';
+  }catch(e){alert('请求失败: '+e.message)}
+  btn.disabled=false;
+}
+
+async function cancelTask(id){await fetch(`/api/task/${id}`,{method:'DELETE'})}
+async function clearDone(){await fetch('/api/clear',{method:'POST'})}
+
+// Folder picker
+async function openBrowser(){
+  document.getElementById('modalOverlay').classList.add('show');
+  // Load quick paths
+  try{
+    const res=await fetch('/api/paths');
+    const data=await res.json();
+    if(data.ok){
+      document.getElementById('quickPaths').innerHTML=data.paths.map(p=>
+        `<div class="quick-path" onclick="browseTo('${esc(p.path)}')">${esc(p.name)}</div>`
+      ).join('');
+    }
+  }catch{}
+  // Browse current output or default
+  const cur=document.getElementById('output').value.trim();
+  browseTo(cur||'');
+}
+
+async function browseTo(path){
+  const url=path?`/api/browse?path=${encodeURIComponent(path)}`:'/api/browse';
+  try{
+    const res=await fetch(url);
+    const data=await res.json();
+    browseCurrentPath=data.current;
+    document.getElementById('currentPath').textContent=data.current;
+    let html='';
+    if(data.parent){
+      html+=`<div class="dir-item parent" onclick="browseTo('${escAttr(data.parent)}')"><span class="icon">⬆️</span> ..</div>`;
+    }
+    html+=data.dirs.map(d=>
+      `<div class="dir-item" onclick="browseTo('${escAttr(d.path)}')"><span class="icon">📁</span> ${esc(d.name)}</div>`
+    ).join('');
+    if(!data.dirs.length&&!data.parent) html='<div style="color:var(--text3);font-size:.85em;padding:12px">空目录</div>';
+    document.getElementById('dirList').innerHTML=html;
+  }catch(e){
+    document.getElementById('dirList').innerHTML=`<div style="color:var(--red);font-size:.85em;padding:12px">加载失败: ${esc(e.message)}</div>`;
+  }
+}
+
+function selectDir(){
+  document.getElementById('output').value=browseCurrentPath;
+  closeModal();
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+
+function render(){
+  const list=document.getElementById('taskList');
+  const stats=document.getElementById('stats');
+  const title=document.getElementById('sectionTitle');
+  if(!tasks.length){
+    list.innerHTML='<div class="empty"><div class="icon">📺</div><div class="msg">粘贴 B站视频链接，开始下载</div></div>';
+    stats.innerHTML='';title.style.display='none';return;
+  }
+  title.style.display='block';
+  const done=tasks.filter(t=>t.status==='done').length;
+  const fail=tasks.filter(t=>t.status==='failed').length;
+  const active=tasks.filter(t=>t.status==='downloading'||t.status==='merging').length;
+  const total=tasks.length;
+  stats.innerHTML=`
+    <div class="stat"><div class="dot total"></div><div class="num">${total}</div><div class="lbl">总计</div></div>
+    ${active?`<div class="stat"><div class="dot active"></div><div class="num">${active}</div><div class="lbl">下载中</div></div>`:''}
+    <div class="stat"><div class="dot done"></div><div class="num">${done}</div><div class="lbl">完成</div></div>
+    ${fail?`<div class="stat"><div class="dot fail"></div><div class="num">${fail}</div><div class="lbl">失败</div></div>`:''}`;
+  list.innerHTML=tasks.map((t,i)=>{
+    const pct=Math.min(100,Math.max(0,t.progress||0));
+    const isActive=t.status==='downloading'||t.status==='merging';
+    const statusMap={queued:'排队中',downloading:'下载中',merging:'合并中',done:'✓ 完成',failed:'✕ 失败',cancelled:'已取消'};
+    const meta=[t.size,t.speed].filter(Boolean).join(' · ');
+    const canCancel=['queued','downloading','merging'].includes(t.status);
+    return `<div class="task ${isActive?'active':''}">
+      <div class="idx">${i+1}</div>
+      <div class="info"><div class="title">${esc(t.title||t.bvid)}</div><div class="bvid">${esc(t.bvid)}</div>${meta?`<div class="speed-info">${esc(meta)}</div>`:''}</div>
+      <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill ${t.status}" style="width:${pct}%"></div></div><div class="progress-text">${t.status==='downloading'?pct.toFixed(1)+'%':t.status==='merging'?'合并中...':''}</div></div>
+      <div><span class="badge badge-${t.status}">${statusMap[t.status]||t.status}</span></div>
+      ${canCancel?`<button class="cancel-btn" onclick="cancelTask('${t.id}')" title="取消">✕</button>`:'<div></div>'}
+    </div>`;
+  }).join('');
+}
+
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function escAttr(s){return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
+
+document.getElementById('urls').addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key==='Enter')addTasks();
+});
+</script>
+</body>
+</html>

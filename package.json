@@ -1,0 +1,14 @@
+{
+  "name": "bili-dl-cli",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": {
+    "bili-dl": "./cli.js",
+    "bili": "./cli.js",
+    "bilibili": "./cli.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "ws": "^8.18.0"
+  }
+}
